@@ -21,15 +21,15 @@ export async function GET(req:NextRequest) {
  sql`SELECT to_char(h AT TIME ZONE 'America/Denver','MM-DD HH24:MI') AS hour,COUNT(e.occurred_at)::int AS views FROM generate_series(date_trunc('hour',now())-interval '23 hours',date_trunc('hour',now()),interval '1 hour') h LEFT JOIN analytics_events e ON e.occurred_at>=h AND e.occurred_at<h+interval '1 hour' AND e.event_name='page_view' AND (${site}='all' OR e.site=${site}) GROUP BY h ORDER BY h`,
  sql`SELECT COUNT(DISTINCT visitor_id)::int AS visitors FROM analytics_events WHERE site='emscodesim' AND event_name='page_view' AND (occurred_at AT TIME ZONE 'America/Denver')::date=(now() AT TIME ZONE 'America/Denver')::date`,
  sql`SELECT device_type AS device,COUNT(*)::int AS views FROM analytics_events WHERE event_name='page_view' AND occurred_at>=now()-(${days}::int*interval '1 day') AND (${site}='all' OR site=${site}) GROUP BY 1 ORDER BY 2 DESC`,
- sql`SELECT CASE WHEN referrer_host ~ '(^|\[.])(facebook\[.]com|fb\[.]com)
+ sql`SELECT CASE WHEN referrer_host ~ '(^|[.])(facebook[.]com|fb[.]com)
  return NextResponse.json({days,totals:totals[0],bySite,topPages,bySource,daily,live:live[0],hourly,goal:goal[0],devices,channels,comparison:comparison[0]},{headers:{'Cache-Control':'private, no-store'}});
  }catch(e){console.error('Analytics read error',e instanceof Error?e.message:'unknown');return NextResponse.json({error:'Database unavailable'},{status:503});}
 }
- THEN 'Facebook' WHEN referrer_host ~ '(^|\[.])instagram\[.]com
+ THEN 'Facebook' WHEN referrer_host ~ '(^|[.])instagram[.]com
  return NextResponse.json({days,totals:totals[0],bySite,topPages,bySource,daily,live:live[0],hourly,goal:goal[0]},{headers:{'Cache-Control':'private, no-store'}});
  }catch(e){console.error('Analytics read error',e instanceof Error?e.message:'unknown');return NextResponse.json({error:'Database unavailable'},{status:503});}
 }
- THEN 'Instagram' WHEN referrer_host ~ '(^|\[.])google\[.][a-z.]+
+ THEN 'Instagram' WHEN referrer_host ~ '(^|[.])google[.][a-z.]+
  return NextResponse.json({days,totals:totals[0],bySite,topPages,bySource,daily,live:live[0],hourly,goal:goal[0]},{headers:{'Cache-Control':'private, no-store'}});
  }catch(e){console.error('Analytics read error',e instanceof Error?e.message:'unknown');return NextResponse.json({error:'Database unavailable'},{status:503});}
 }
