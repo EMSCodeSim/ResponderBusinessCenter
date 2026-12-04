@@ -5,7 +5,7 @@ export const dynamic='force-dynamic';
 const sites:Record<string,string>={emscodesim:'emscodesim.com',fireopssim:'fireopssim.com',responderroadmap:'responderroadmap.com'};
 const events=new Set(['page_view','download_click','roadmap_referral']);
 function siteFromOrigin(origin:string|null) {
- try {if(!origin)return null; const u=new URL(origin);if(u.protocol!=='https:')return null;return Object.keys(sites).find(s=>sites[s]===u.hostname.replace(/^www\\./,'').toLowerCase())||null;}
+ try {if(!origin)return null; const u=new URL(origin);if(u.protocol!=='https:')return null;return Object.keys(sites).find(s=>sites[s]===u.hostname.replace(/^www\./,'').toLowerCase())||null;}
  catch{return null;}
 }
 export async function OPTIONS(req:NextRequest){
@@ -23,7 +23,7 @@ export async function POST(req:NextRequest){
  catch{return new Response('Invalid JSON',{status:400,headers});}
  if(!body||typeof body!=='object'||Array.isArray(body)||body.site!==site||typeof body.event!=='string'||!events.has(body.event))return new Response('Invalid event',{status:400,headers});
  const path=body.path,visitor=body.visitorId,session=body.sessionId;
- if(typeof path!=='string'||!/^\\/[^?#\\r\\n]*$/.test(path)||path.length>300||typeof visitor!=='string'||!/^[a-f0-9-]{16,64}$/i.test(visitor)||typeof session!=='string'||!/^[a-f0-9-]{16,64}$/i.test(session))return new Response('Invalid fields',{status:400,headers});
+ if(typeof path!=='string'||!/^\/[^?#\r\n]*$/.test(path)||path.length>300||typeof visitor!=='string'||!/^[a-f0-9-]{16,64}$/i.test(visitor)||typeof session!=='string'||!/^[a-f0-9-]{16,64}$/i.test(session))return new Response('Invalid fields',{status:400,headers});
  let referrer:string|null=null;
  if(typeof body.referrer==='string'&&body.referrer.length<=400){try{const u=new URL(body.referrer);if(['http:','https:'].includes(u.protocol))referrer=u.hostname.toLowerCase().slice(0,100);}catch{}}
  const source=typeof body.source==='string'&&/^[a-zA-Z0-9_.-]{1,60}$/.test(body.source)?body.source:null;
