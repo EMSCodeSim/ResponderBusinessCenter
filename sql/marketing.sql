@@ -1,0 +1,1 @@
+CREATE TABLE IF NOT EXISTS marketing_workspace (id integer PRIMARY KEY CHECK (id=1), payload jsonb NOT NULL, revision integer NOT NULL DEFAULT 1, updated_at timestamptz NOT NULL DEFAULT now());
