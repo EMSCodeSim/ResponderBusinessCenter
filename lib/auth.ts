@@ -1,6 +1,8 @@
 import { timingSafeEqual } from 'node:crypto';
 export function isAuthenticated(headers: Headers) {
  const user=process.env.DASHBOARD_USER, pass=process.env.DASHBOARD_PASSWORD;
+ // Temporary public pilot: only when both credentials are absent.
+ if(!user && !pass) return true;
  if(!user || !pass || pass==='replace-with-a-long-unique-password') return false;
  const header=headers.get('authorization');
  if(!header?.startsWith('Basic ')) return false;
