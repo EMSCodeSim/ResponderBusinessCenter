@@ -51,8 +51,8 @@ export default function Growth({data,days,site}:{data:GrowthData|null;days:numbe
     {!data?<p className="muted">Campaign totals will appear when analytics loads.</p>:campaignRows.length?
     <div className="growth-table"><table><caption className="sr-only">Campaign results by resource and channel</caption><thead><tr><th scope="col">Resource / channel</th><th scope="col">Pageviews</th><th scope="col">Sessions</th><th scope="col">File / store clicks</th><th scope="col">Roadmap clicks</th></tr></thead>
     <tbody>{campaignRows.map(r=><tr key={r.code}><th scope="row">{promotions[r.promotion].title}<small>{channels[r.channel].label}</small></th><td>{n(r.views)}</td><td>{n(r.sessions)}</td><td>{n(r.downloads)}</td><td>{n(r.referrals)}</td></tr>)}</tbody></table></div>:
-    <p className="muted">No visits recorded from these links in this window. Older campaigns are not backfilled.</p>}
-    <p className="muted">Actions are link clicks, not installs, confirmed downloads, sign-ups or training completions. Attribution is to the latest supported link opened in the same browser tab.</p>
+    <p className="muted">No campaign visits recorded in this window. A zero here can also mean the destination does not yet send campaign data. Older campaigns are not backfilled.</p>}
+    <p className="muted">Actions are link clicks, not installs, confirmed downloads, sign-ups or training completions. When the Business Center tracker is installed, attribution uses the latest supported link opened in the same browser tab. The links also include standard UTM tags for Google Analytics where it is configured.</p>
    </article>
    <article className="growth-wide"><h2>Website snapshot · {period}</h2>
     {data?<><div className="growth-table"><table><caption className="sr-only">Traffic and next actions by website</caption><thead><tr><th scope="col">Website</th><th scope="col">Pageviews</th><th scope="col">Sessions</th><th scope="col">File / store clicks</th><th scope="col">Roadmap clicks</th></tr></thead>
