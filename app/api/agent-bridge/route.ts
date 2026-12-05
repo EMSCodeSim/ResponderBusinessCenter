@@ -1,12 +1,11 @@
 import {headers} from 'next/headers';
 import {createSign} from 'node:crypto';
-import {isAuthenticated,challenge} from '../../../lib/auth';
+import {operationsGate} from '../../../lib/operations-auth';
 export const dynamic='force-dynamic';
 export const runtime='nodejs';
 const reply=(body:unknown,status=200)=>Response.json(body,{status,headers:{'Cache-Control':'private, no-store'}});
 export async function GET(){
- if(!process.env.DASHBOARD_USER||!process.env.DASHBOARD_PASSWORD)return reply({error:'Private dashboard authentication must be configured.'},503);
- if(!isAuthenticated(await headers()))return challenge();
+ const denied=operationsGate(await headers());if(denied)return denied;
  const email=process.env.BRIDGE_GOOGLE_EMAIL,key=process.env.BRIDGE_GOOGLE_PRIVATE_KEY,id=process.env.BRIDGE_SHEET_ID;
  if(!email||!key||!id)return reply({error:'Google Sheets authorization is not configured.'},503);
  try{
