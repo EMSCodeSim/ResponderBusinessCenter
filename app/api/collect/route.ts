@@ -1,4 +1,5 @@
 import {NextRequest} from 'next/server';
+import {readCampaign} from '../../../lib/growth';
 import {db} from '../../../lib/db';
 export const runtime='nodejs';
 export const dynamic='force-dynamic';
@@ -26,7 +27,9 @@ export async function POST(req:NextRequest){
  if(typeof path!=='string'||!/^\/[^?#\r\n]*$/.test(path)||path.length>300||typeof visitor!=='string'||!/^[a-f0-9-]{16,64}$/i.test(visitor)||typeof session!=='string'||!/^[a-f0-9-]{16,64}$/i.test(session))return new Response('Invalid fields',{status:400,headers});
  let referrer:string|null=null;
  if(typeof body.referrer==='string'&&body.referrer.length<=400){try{const u=new URL(body.referrer);if(['http:','https:'].includes(u.protocol))referrer=u.hostname.toLowerCase().slice(0,100);}catch{}}
- const source=typeof body.source==='string'&&/^[a-zA-Z0-9_.-]{1,60}$/.test(body.source)?body.source:null;
+ const campaign=readCampaign(body.campaign,site);
+ const source=campaign ? String(body.campaign) :
+   typeof body.source==='string'&&!body.source.startsWith('rbc.')&&/^[a-zA-Z0-9_.-]{1,60}$/.test(body.source)?body.source:null;
  const ua=req.headers.get('user-agent')||'';
  if(/bot\b|crawler|spider|headlesschrome|curl\/|wget\/|python-requests/i.test(ua))return new Response(null,{status:204,headers});
  const device=!ua?'Unknown':/iPad|Tablet|Android(?!.*Mobile)/i.test(ua)?'Tablet':/Mobile|iPhone|Android/i.test(ua)?'Mobile':'Desktop';
