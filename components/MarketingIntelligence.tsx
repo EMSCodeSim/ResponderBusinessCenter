@@ -1,0 +1,8 @@
+'use client';
+import {useState} from 'react';
+type Report={generatedAt:string;coverage:{site:string;first_seen:string}[];actions:{site:string;page:string;current:number;previous:number;agent:string;action:string}[];window:string;note:string};
+export default function MarketingIntelligence(){
+ const [report,setReport]=useState<Report|null>(null),[busy,setBusy]=useState(false),[error,setError]=useState('');
+ async function refresh(){setBusy(true);setError('');setReport(null);try{const r=await fetch('/api/marketing-intelligence',{cache:'no-store'});const v=await r.json();if(!r.ok)throw Error(v.error||'Report unavailable');setReport(v);}catch(e){setError(e instanceof Error?e.message:'Report unavailable');}finally{setBusy(false);}}
+ return <article><h2>Marketing Intelligence</h2><p>Compare all three websites over two rolling seven-day periods using the personal tracker. Review suggested actions before assigning work.</p><button disabled={busy} onClick={refresh}>{busy?'Analyzing…':'Generate marketing brief'}</button>{error&&<p role="alert">{error}</p>}{report&&<><p>{report.window} · {new Date(report.generatedAt).toLocaleString()}</p>{report.coverage.map(c=><p key={c.site}>{c.site}: first recorded view {new Date(c.first_seen).toLocaleDateString()}</p>)}{report.actions.length===0&&<p>No qualifying growth or decline signals. Collect more data before drawing conclusions.</p>}{report.actions.map(a=><section key={a.site+a.page}><h3>{a.site}: {a.page}</h3><p>{a.previous} → {a.current} page views</p><p>{a.agent}: {a.action}</p></section>)}<p className="muted">{report.note} No assignments, publishing or spending are triggered.</p></>}</article>;
+}
