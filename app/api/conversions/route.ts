@@ -1,6 +1,9 @@
 import {NextRequest,NextResponse} from 'next/server';
+import {isAuthenticated,challenge} from '../../../lib/auth';
 export const dynamic='force-dynamic';
 export async function GET(req:NextRequest){
+ if(!process.env.DASHBOARD_USER||!process.env.DASHBOARD_PASSWORD)return NextResponse.json({error:'Private reporting requires configured login'},{status:403});
+ if(!isAuthenticated(req.headers))return challenge();
  const token=process.env.MARKETING_REPORT_TOKEN;
  const days=Number(req.nextUrl.searchParams.get('days')||30);
  if(![7,30,90].includes(days))return NextResponse.json({error:'Invalid period'},{status:400});
