@@ -1,10 +1,10 @@
 import {NextRequest,NextResponse} from 'next/server';
 import {db} from '../../../lib/db';
-import {isAuthenticated,challenge} from '../../../lib/auth';
+import {operationsGate} from '../../../lib/operations-auth';
 export const dynamic='force-dynamic';
 export const runtime='nodejs';
 const reply=(v:unknown,status=200)=>NextResponse.json(v,{status,headers:{'Cache-Control':'private, no-store'}});
-function gate(req:NextRequest){if(!process.env.DASHBOARD_USER||!process.env.DASHBOARD_PASSWORD)return reply({error:'Private login required to store experiments.'},403);return isAuthenticated(req.headers)?null:challenge();}
+function gate(req:NextRequest){return operationsGate(req.headers);}
 export async function GET(req:NextRequest){
  const denied=gate(req);if(denied)return denied;const sql=db();if(!sql)return reply({error:'Database unavailable'},503);
  try{const rows=await sql`SELECT e.*,now()>=e.starts_at+e.days*interval '1 day' AS complete,
