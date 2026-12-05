@@ -27,7 +27,17 @@ export async function POST(req:NextRequest){
  if(typeof path!=='string'||!/^\/[^?#\r\n]*$/.test(path)||path.length>300||typeof visitor!=='string'||!/^[a-f0-9-]{16,64}$/i.test(visitor)||typeof session!=='string'||!/^[a-f0-9-]{16,64}$/i.test(session))return new Response('Invalid fields',{status:400,headers});
  let referrer:string|null=null;
  if(typeof body.referrer==='string'&&body.referrer.length<=400){try{const u=new URL(body.referrer);if(['http:','https:'].includes(u.protocol))referrer=u.hostname.toLowerCase().slice(0,100);}catch{}}
- const campaign=readCampaign(body.campaign,site);
+ const campaign=readCampaign(body.campaign,site)||(typeof body.campaign==='string'&&new RegExp('^rbc[.]'+site+'[.]c[0-9]{1,16}[.](instagram|facebook|linkedin|youtube|tiktok)
+ const source=campaign ? String(body.campaign) :
+   typeof body.source==='string'&&!body.source.startsWith('rbc.')&&/^[a-zA-Z0-9_.-]{1,60}$/.test(body.source)?body.source:null;
+ const ua=req.headers.get('user-agent')||'';
+ if(/bot\b|crawler|spider|headlesschrome|curl\/|wget\/|python-requests/i.test(ua))return new Response(null,{status:204,headers});
+ const device=!ua?'Unknown':/iPad|Tablet|Android(?!.*Mobile)/i.test(ua)?'Tablet':/Mobile|iPhone|Android/i.test(ua)?'Mobile':'Desktop';
+ const sql=db();if(!sql)return new Response('Database not configured',{status:503,headers});
+ try{await sql`INSERT INTO analytics_events (site,event_name,page_path,referrer_host,campaign_source,session_id,visitor_id,device_type) VALUES (${site},${body.event},${path},${referrer},${source},${session},${visitor},${device})`;return new Response(null,{status:204,headers});}
+ catch(e){console.error('Analytics write error',e instanceof Error?e.message:'unknown');return new Response('Database unavailable',{status:503,headers});}
+}
+).test(body.campaign));
  const source=campaign ? String(body.campaign) :
    typeof body.source==='string'&&!body.source.startsWith('rbc.')&&/^[a-zA-Z0-9_.-]{1,60}$/.test(body.source)?body.source:null;
  const ua=req.headers.get('user-agent')||'';
