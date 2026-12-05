@@ -40,9 +40,9 @@ export default function Growth({data,days,site}:{data:GrowthData|null;days:numbe
    </article>
    <article><h2>Share a tracked link</h2>
     <div className="growth-fields">
-     <label>Resource<select value={promotion} onChange={e=>{setDesired(e.target.value as PromotionId);setCopied('');}}>{allowed.map(id=><option key={id} value={id}>{promotions[id].title}</option>)}</select></label>
-     <label>Channel<select value={channel} onChange={e=>{setChannel(e.target.value as ChannelId);setCopied('');}}>{channelIds.map(id=><option key={id} value={id}>{channels[id].label}</option>)}</select></label>
-     <label>Share URL<input ref={field} readOnly value={url} onFocus={e=>e.currentTarget.select()}/></label>
+     <div className="growth-input"><label htmlFor="growth-resource">Resource</label><select id="growth-resource" value={promotion} onChange={e=>{setDesired(e.target.value as PromotionId);setCopied('');}}>{allowed.map(id=><option key={id} value={id}>{promotions[id].title}</option>)}</select></div>
+     <div className="growth-input"><label htmlFor="growth-channel">Channel</label><select id="growth-channel" value={channel} onChange={e=>{setChannel(e.target.value as ChannelId);setCopied('');}}>{channelIds.map(id=><option key={id} value={id}>{channels[id].label}</option>)}</select></div>
+     <div className="growth-input"><label htmlFor="growth-link">Share URL</label><input id="growth-link" ref={field} readOnly value={url} onFocus={e=>e.currentTarget.select()}/></div>
      <button onClick={copy}>Copy tracked link</button>
      <p className="muted" role="status">{copied===url?'Link copied.':copied==='manual'?'Select and copy the URL above.':'Nothing is posted from here.'}</p>
     </div>
