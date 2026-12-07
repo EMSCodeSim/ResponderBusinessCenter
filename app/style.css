@@ -39,3 +39,13 @@ input,select,textarea{font-size:16px!important}table{font-size:12px}td,th{paddin
 footer{font-size:12px;line-height:1.55}
 }
 @media(prefers-reduced-motion:reduce){button{transition:none}}
+
+.goal-panel{grid-template-columns:1fr;margin-bottom:16px}
+.goal-panel article{min-height:0}
+.goal-track{height:12px;position:relative;margin-top:11px}
+.goal-marker{position:absolute;top:0;bottom:0;width:3px;background:#dbeafe;box-shadow:0 0 0 1px #101b2b;transform:translateX(-50%)}
+.goal-caption{margin:8px 0 0}
+.goal-comparison{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:6px 16px;margin-top:12px;color:#d5e2f2;font-size:.92rem}
+.goal-key{display:inline-block;width:3px;height:10px;margin-right:7px;border-radius:2px;background:#dbeafe}
+.goal-ahead{color:#79ead4}
+.goal-behind{color:#ffce97}
