@@ -47,6 +47,13 @@ export async function GET(req:NextRequest) {
    AND (campaign_source ~ '^rbc[.](emt_breathing|emt_classroom|pcr_examples|training_kit_2027|personal_roadmap)[.](instagram|facebook|linkedin|newsletter|classroom)$' OR campaign_source ~ ('^rbc[.]'||site||'[.]c[0-9]{1,16}[.](instagram|facebook|linkedin|youtube|tiktok)$'))
    GROUP BY site,campaign_source ORDER BY views DESC,campaign_source`
  ]);
- return NextResponse.json({days,totals:totals[0],bySite,topPages,bySource,daily,live:live[0],hourly,goal:goal[0],devices,channels,comparison:comparison[0],campaigns},{headers:{'Cache-Control':'private, no-store'}});
+ const sourceDetails=await sql`WITH hits AS (
+ SELECT id,site,page_path,occurred_at,session_id,COALESCE(NULLIF(referrer_host,''),'Direct / unknown') AS source
+ FROM analytics_events WHERE event_name='page_view' AND occurred_at>=now()-(${days}::int*interval '1 day') AND (${site}::text='all' OR site=${site}::text)
+ ), ranked AS (SELECT *,row_number() OVER(PARTITION BY source ORDER BY occurred_at DESC,id DESC) AS rn FROM hits)
+ SELECT r.source,r.site,r.page_path,r.occurred_at,
+ ARRAY(SELECT e.page_path FROM analytics_events e WHERE e.site=r.site AND e.session_id=r.session_id AND e.event_name='page_view' AND (e.occurred_at,e.id)>(r.occurred_at,r.id) AND e.occurred_at<r.occurred_at+interval '30 minutes' ORDER BY e.occurred_at,e.id LIMIT 10) AS next_pages
+ FROM ranked r WHERE rn<=20 AND source IN (SELECT source FROM hits GROUP BY source ORDER BY count(*) DESC LIMIT 10) ORDER BY occurred_at DESC`;
+ return NextResponse.json({sourceDetails,days,totals:totals[0],bySite,topPages,bySource,daily,live:live[0],hourly,goal:goal[0],devices,channels,comparison:comparison[0],campaigns},{headers:{'Cache-Control':'private, no-store'}});
  }catch(e){console.error('Analytics read error',e instanceof Error?e.message:'unknown');return NextResponse.json({error:'Database unavailable'},{status:503});}
 }
