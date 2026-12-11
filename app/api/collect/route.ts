@@ -4,7 +4,7 @@ import {db} from '../../../lib/db';
 export const runtime='nodejs';
 export const dynamic='force-dynamic';
 const sites:Record<string,string>={emscodesim:'emscodesim.com',fireopssim:'fireopssim.com',responderroadmap:'responderroadmap.com'};
-const events=new Set(['page_view','download_click','roadmap_referral']);
+const events=new Set(['page_view','download_click','roadmap_referral','engagement']);
 function siteFromOrigin(origin:string|null) {
  try {if(!origin)return null; const u=new URL(origin);if(u.protocol!=='https:')return null;return Object.keys(sites).find(s=>sites[s]===u.hostname.replace(/^www\./,'').toLowerCase())||null;}
  catch{return null;}
@@ -34,6 +34,11 @@ export async function POST(req:NextRequest){
  if(/bot\b|crawler|spider|headlesschrome|curl\/|wget\/|python-requests/i.test(ua))return new Response(null,{status:204,headers});
  const device=!ua?'Unknown':/iPad|Tablet|Android(?!.*Mobile)/i.test(ua)?'Tablet':/Mobile|iPhone|Android/i.test(ua)?'Mobile':'Desktop';
  const sql=db();if(!sql)return new Response('Database not configured',{status:503,headers});
+ if(body.event==='engagement'){
+ const id=body.eventId,seconds=body.seconds;
+ if(typeof id!=='string'||!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)||typeof seconds!=='number'||!Number.isInteger(seconds)||seconds<1||seconds>15)return new Response('Invalid engagement',{status:400,headers});
+ try{await sql`INSERT INTO analytics_engagement(event_id,site,page_path,session_id,seconds) VALUES (${id},${site},${path},${session},${seconds}) ON CONFLICT(event_id) DO NOTHING`;return new Response(null,{status:204,headers});}catch{return new Response('Engagement unavailable',{status:503,headers});}
+ }
  try{await sql`INSERT INTO analytics_events (site,event_name,page_path,referrer_host,campaign_source,session_id,visitor_id,device_type) VALUES (${site},${body.event},${path},${referrer},${source},${session},${visitor},${device})`;return new Response(null,{status:204,headers});}
  catch(e){console.error('Analytics write error',e instanceof Error?e.message:'unknown');return new Response('Database unavailable',{status:503,headers});}
 }
