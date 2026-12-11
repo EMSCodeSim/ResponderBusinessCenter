@@ -26,6 +26,28 @@ let referrer=null;
 try{const ref=new URL(document.referrer);if(ref.protocol==='https:'||ref.protocol==='http:')referrer=ref.origin;}catch{}
 function send(event,source=null){fetch(url.href,{method:'POST',mode:'cors',keepalive:true,headers:{'Content-Type':'application/json'},body:JSON.stringify({site,event,path:location.pathname,sessionId,visitorId,referrer,source,campaign})}).catch(()=>{});}
 send('page_view');
+// Count only visible, recently active time; never catch up after suspension.
+let last=performance.now(), activity=last, pending=0, path=location.pathname;
+function flush(){
+ const seconds=Math.min(15,Math.floor(pending/1000));
+ pending=0;
+ if(seconds<1)return;
+ fetch(url.href,{method:'POST',mode:'cors',keepalive:true,headers:{'Content-Type':'application/json'},body:JSON.stringify({site,event:'engagement',path,sessionId,visitorId,eventId:crypto.randomUUID(),seconds})}).catch(()=>{});
+}
+let visible=!document.hidden;
+function tick(){
+ const now=performance.now(), elapsed=now-last;
+ if(visible&&elapsed<=2000)pending+=Math.max(0,Math.min(elapsed,activity+60000-last));
+ last=now;
+ if(location.pathname!==path){flush();path=location.pathname;}
+ if(pending>=15000)flush();
+}
+for(const event of ['pointerdown','keydown','scroll','touchstart'])document.addEventListener(event,()=>{tick();activity=performance.now();},{passive:true,capture:true});
+setInterval(tick,1000);
+document.addEventListener('visibilitychange',()=>{tick();flush();visible=!document.hidden;last=performance.now();if(visible)activity=last;});
+window.addEventListener('pagehide',()=>{tick();flush();visible=false;});
+window.addEventListener('pageshow',()=>{last=performance.now();activity=last;visible=!document.hidden;});
+
 document.addEventListener('click',e=>{const a=e.target instanceof Element?e.target.closest('a[href]'):null;if(!a)return;let dest;try{dest=new URL(a.href);}catch{return;}
 const host=dest.hostname.replace(/^www\./,'');
 if(a.hasAttribute('download')||host==='apps.apple.com'||host==='play.google.com')send('download_click');
