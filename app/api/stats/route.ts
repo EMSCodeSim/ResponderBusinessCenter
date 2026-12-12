@@ -55,6 +55,20 @@ export async function GET(req:NextRequest) {
  sql`WITH local_events AS (SELECT site,session_id,seconds,occurred_at AT TIME ZONE 'America/Denver' AS local_time FROM analytics_engagement WHERE (${site}::text='all' OR site=${site}::text)), sessions AS (SELECT local_time::date AS day,site,session_id,SUM(seconds)::int AS seconds FROM local_events WHERE local_time::time <= (now() AT TIME ZONE 'America/Denver')::time GROUP BY 1,2,3), daily AS (SELECT day,AVG(seconds)::float AS average_seconds,SUM(seconds)::float AS total_seconds FROM sessions GROUP BY day) SELECT MAX(average_seconds) FILTER(WHERE day=(now() AT TIME ZONE 'America/Denver')::date) AS today,MAX(average_seconds) FILTER(WHERE day=(now() AT TIME ZONE 'America/Denver')::date-1) AS yesterday,MAX(average_seconds) FILTER(WHERE day<(now() AT TIME ZONE 'America/Denver')::date) AS best,MAX(total_seconds) FILTER(WHERE day=(now() AT TIME ZONE 'America/Denver')::date) AS today_seconds FROM daily`
  ]);return {summary:summary[0],sites,pages,history:history[0]};
  }catch{return null;}})();
- return NextResponse.json({engagement,days,totals:totals[0],bySite,topPages,bySource,daily,live:live[0],hourly,goal:goal[0],devices,channels,comparison:comparison[0],campaigns},{headers:{'Cache-Control':'private, no-store'}});
+ const measurement=await (async()=>{try{
+ const [history,resources]=await Promise.all([
+ sql`WITH clock AS (SELECT (now() AT TIME ZONE 'America/Denver')::date AS today), counts AS (
+ SELECT site,(occurred_at AT TIME ZONE 'America/Denver')::date AS day,COUNT(*)::int AS views FROM analytics_events WHERE event_name='page_view' AND occurred_at<=now() GROUP BY 1,2
+ ), sites AS (SELECT unnest(ARRAY['emscodesim','fireopssim','responderroadmap']) AS site)
+ SELECT s.site,MIN(c.day)::text AS first_recorded_day,MAX(c.views) FILTER(WHERE c.day=k.today)::int AS today,MAX(c.views) FILTER(WHERE c.day=k.today-1)::int AS yesterday,
+ (SELECT views FROM counts b WHERE b.site=s.site AND b.day<k.today ORDER BY views DESC,day DESC LIMIT 1) AS best,
+ (SELECT day::text FROM counts b WHERE b.site=s.site AND b.day<k.today ORDER BY views DESC,day DESC LIMIT 1) AS best_day
+ FROM sites s CROSS JOIN clock k LEFT JOIN counts c ON c.site=s.site GROUP BY s.site,k.today ORDER BY s.site`,
+ sql`WITH resources AS (SELECT * FROM (VALUES ('fireopssim','starter-kit-2027','/2027-department-training-starter-kit'),('emscodesim','ems-ce-planner-2027','/2027-ems-continuing-education-planner')) AS r(site,code,path))
+ SELECT r.code,COUNT(e.id) FILTER(WHERE e.event_name='page_view')::int AS views,COUNT(e.id) FILTER(WHERE e.event_name='roadmap_referral')::int AS referrals
+ FROM resources r LEFT JOIN analytics_events e ON e.site=r.site AND e.page_path IN (r.path,r.path||'.html',r.path||'/') AND e.occurred_at>=now()- (${days}::int*interval '1 day') GROUP BY r.code ORDER BY r.code`
+ ]);return {history,resources};
+ }catch{return null;}})();
+ return NextResponse.json({measurement,engagement,days,totals:totals[0],bySite,topPages,bySource,daily,live:live[0],hourly,goal:goal[0],devices,channels,comparison:comparison[0],campaigns},{headers:{'Cache-Control':'private, no-store'}});
  }catch(e){console.error('Analytics read error',e instanceof Error?e.message:'unknown');return NextResponse.json({error:'Database unavailable'},{status:503});}
 }
