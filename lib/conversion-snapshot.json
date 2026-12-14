@@ -1,0 +1,18 @@
+{
+  "asOf": "2026-12-14",
+  "source": "Roadmap production read-only conversion reports",
+  "campaigns": [
+    {
+      "code": "starter-kit-2027",
+      "registered": 0,
+      "activated": 0,
+      "activationPercent": null
+    },
+    {
+      "code": "ems-ce-planner-2027",
+      "registered": 0,
+      "activated": 0,
+      "activationPercent": null
+    }
+  ]
+}
