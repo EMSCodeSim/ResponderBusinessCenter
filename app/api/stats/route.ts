@@ -1,4 +1,3 @@
-import conversionSnapshot from '../../../lib/conversion-snapshot.json';
 import {NextRequest,NextResponse} from 'next/server';
 import {db} from '../../../lib/db';
 import {isAuthenticated,challenge} from '../../../lib/auth';
@@ -69,6 +68,10 @@ export async function GET(req:NextRequest) {
  SELECT r.code,COUNT(e.id) FILTER(WHERE e.event_name='page_view')::int AS views,COUNT(e.id) FILTER(WHERE e.event_name='roadmap_referral')::int AS referrals
  FROM resources r LEFT JOIN analytics_events e ON e.site=r.site AND e.page_path IN (r.path,r.path||'.html',r.path||'/') AND e.occurred_at>=now()- (${days}::int*interval '1 day') GROUP BY r.code ORDER BY r.code`
  ]);return {history,resources};
+ }catch{return null;}})();
+ const conversionSnapshot=await (async()=>{try{
+ const rows=await sql`SELECT refreshed_at::text AS "asOf", campaigns, (refreshed_at < now()-interval '26 hours') AS stale FROM public.campaign_conversion_snapshot WHERE singleton=true`;
+ return rows[0]??null;
  }catch{return null;}})();
  return NextResponse.json({conversionSnapshot,measurement,engagement,days,totals:totals[0],bySite,topPages,bySource,daily,live:live[0],hourly,goal:goal[0],devices,channels,comparison:comparison[0],campaigns},{headers:{'Cache-Control':'private, no-store'}});
  }catch(e){console.error('Analytics read error',e instanceof Error?e.message:'unknown');return NextResponse.json({error:'Database unavailable'},{status:503});}
