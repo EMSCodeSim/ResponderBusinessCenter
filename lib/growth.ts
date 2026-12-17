@@ -18,6 +18,7 @@ export const promotions = {
   emt_breathing: {site: 'emscodesim', title: 'EMT breathing scenario', audience: 'EMT students and new EMTs', pitch: 'Give them the dispatch and ask what they would assess first.', url: 'https://emscodesim.com/emt-scenario-practice?case=breathing'},
   emt_classroom: {site: 'emscodesim', title: 'EMT classroom pack', audience: 'EMT instructors', pitch: 'Share the free student handout before the next skills lab.', url: 'https://emscodesim.com/emt-classroom-pack'},
   pcr_examples: {site: 'emscodesim', title: 'PCR narrative examples', audience: 'EMT students and field training officers', pitch: 'Show how the same fictional call reads in SOAP, CHART and chronological formats.', url: 'https://emscodesim.com/ems-report-writing-class#pcr-examples'},
+  ems_ce_planner_2027: {site: 'emscodesim', title: '2027 EMS Continuing Education Planner', audience: 'EMS professionals and agency educators', pitch: 'Share the free editable planner for organizing verified CE and renewal deadlines.', url: 'https://emscodesim.com/2027-ems-continuing-education-planner.html'},
   training_kit_2027: {site: 'fireopssim', title: '2027 Department Training Starter Kit', audience: 'Fire and EMS training officers', pitch: 'Share the free calendar and workbook when departments plan their training year.', url: 'https://fireopssim.com/2027-department-training-starter-kit?source=fireopssim'},
   personal_roadmap: {site: 'responderroadmap', title: 'Responder Roadmap app', audience: 'Firefighters and EMS professionals', pitch: 'Show how to keep certifications and training history in one place.', url: 'https://responderroadmap.com/'},
 } as const;
@@ -51,3 +52,4 @@ export function campaignLink(promotion: PromotionId, channel: ChannelId) {
   }
   return url.toString();
 }
+
