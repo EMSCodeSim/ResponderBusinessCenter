@@ -44,7 +44,7 @@ export async function GET(req:NextRequest) {
    COUNT(*) FILTER(WHERE event_name='roadmap_referral')::int AS referrals
    FROM analytics_events WHERE occurred_at>=now()-(${days}::int*interval '1 day')
    AND (${site}::text='all' OR site=${site}::text)
-   AND (campaign_source ~ '^rbc[.](emt_breathing|emt_classroom|pcr_examples|training_kit_2027|personal_roadmap)[.](instagram|facebook|linkedin|newsletter|classroom)$' OR campaign_source ~ ('^rbc[.]'||site||'[.]c[0-9]{1,16}[.](instagram|facebook|linkedin|youtube|tiktok)$'))
+   AND (campaign_source ~ '^rbc[.](emt_breathing|emt_classroom|pcr_examples|training_kit_2027|ems_ce_planner_2027|personal_roadmap)[.](instagram|facebook|linkedin|newsletter|classroom)$' OR campaign_source ~ ('^rbc[.]'||site||'[.]c[0-9]{1,16}[.](instagram|facebook|linkedin|youtube|tiktok)$'))
    GROUP BY site,campaign_source ORDER BY views DESC,campaign_source`
  ]);
  const engagement=await (async()=>{try{
@@ -56,7 +56,7 @@ export async function GET(req:NextRequest) {
  ]);return {summary:summary[0],sites,pages,history:history[0]};
  }catch{return null;}})();
  const measurement=await (async()=>{try{
- const [history,resources]=await Promise.all([
+ const [history,resources,actionsBySite]=await Promise.all([
  sql`WITH clock AS (SELECT (now() AT TIME ZONE 'America/Denver')::date AS today), counts AS (
  SELECT site,(occurred_at AT TIME ZONE 'America/Denver')::date AS day,COUNT(*)::int AS views FROM analytics_events WHERE event_name='page_view' AND occurred_at<=now() GROUP BY 1,2
  ), sites AS (SELECT unnest(ARRAY['emscodesim','fireopssim','responderroadmap']) AS site)
@@ -65,9 +65,30 @@ export async function GET(req:NextRequest) {
  (SELECT day::text FROM counts b WHERE b.site=s.site AND b.day<k.today ORDER BY views DESC,day DESC LIMIT 1) AS best_day
  FROM sites s CROSS JOIN clock k LEFT JOIN counts c ON c.site=s.site GROUP BY s.site,k.today ORDER BY s.site`,
  sql`WITH resources AS (SELECT * FROM (VALUES ('fireopssim','starter-kit-2027','/2027-department-training-starter-kit'),('emscodesim','ems-ce-planner-2027','/2027-ems-continuing-education-planner')) AS r(site,code,path))
- SELECT r.code,COUNT(e.id) FILTER(WHERE e.event_name='page_view')::int AS views,COUNT(e.id) FILTER(WHERE e.event_name='roadmap_referral')::int AS referrals
- FROM resources r LEFT JOIN analytics_events e ON e.site=r.site AND e.page_path IN (r.path,r.path||'.html',r.path||'/') AND e.occurred_at>=now()- (${days}::int*interval '1 day') GROUP BY r.code ORDER BY r.code`
- ]);return {history,resources};
+ SELECT r.code,COUNT(e.id) FILTER(WHERE e.event_name='page_view')::int AS views,
+ COUNT(e.id) FILTER(WHERE e.event_name='roadmap_referral')::int AS referrals,
+ COUNT(e.id) FILTER(WHERE e.event_detail='classified_page_view')::int AS classified_views,
+ COUNT(e.id) FILTER(WHERE e.event_detail='starter_kit_download')::int AS kit_downloads,
+ COUNT(e.id) FILTER(WHERE e.event_detail='ce_planner_export')::int AS planner_exports,
+ COUNT(e.id) FILTER(WHERE e.event_detail='app_store_ios')::int AS ios_clicks,
+ COUNT(e.id) FILTER(WHERE e.event_detail='app_store_android')::int AS android_clicks,
+ COUNT(e.id) FILTER(WHERE e.event_detail='department_referral')::int AS department_referrals,
+ COUNT(e.id) FILTER(WHERE e.event_detail='general_roadmap_referral')::int AS general_referrals,
+ COUNT(e.id) FILTER(WHERE e.event_name IN ('download_click','roadmap_referral') AND e.event_detail IS NULL)::int AS legacy_clicks
+ FROM resources r LEFT JOIN analytics_events e ON e.site=r.site AND e.page_path IN (r.path,r.path||'.html',r.path||'/',r.path||'.html/') AND e.occurred_at>=now()- (${days}::int*interval '1 day') GROUP BY r.code ORDER BY r.code`,
+ sql`WITH sites AS (SELECT unnest(ARRAY['emscodesim','fireopssim','responderroadmap']) AS site)
+ SELECT s.site,COUNT(e.id) FILTER(WHERE e.event_name='page_view')::int AS views,
+ COUNT(e.id) FILTER(WHERE e.event_detail='classified_page_view')::int AS classified_views,
+ COUNT(e.id) FILTER(WHERE e.event_detail IN ('file_download','starter_kit_download'))::int AS file_clicks,
+ COUNT(e.id) FILTER(WHERE e.event_detail='ce_planner_export')::int AS planner_exports,
+ COUNT(e.id) FILTER(WHERE e.event_detail='app_store_ios')::int AS ios_clicks,
+ COUNT(e.id) FILTER(WHERE e.event_detail='app_store_android')::int AS android_clicks,
+ COUNT(e.id) FILTER(WHERE e.event_detail='department_referral')::int AS department_referrals,
+ COUNT(e.id) FILTER(WHERE e.event_detail='general_roadmap_referral')::int AS general_referrals,
+ COUNT(e.id) FILTER(WHERE e.event_name IN ('download_click','roadmap_referral') AND e.event_detail IS NULL)::int AS legacy_clicks
+ FROM sites s LEFT JOIN analytics_events e ON e.site=s.site AND e.occurred_at>=now()- (${days}::int*interval '1 day')
+ WHERE (${site}::text='all' OR s.site=${site}::text) GROUP BY s.site ORDER BY s.site`
+ ]);return {history,resources,actionsBySite};
  }catch{return null;}})();
  const conversionSnapshot=await (async()=>{try{
  const rows=await sql`SELECT refreshed_at::text AS "asOf", campaigns, (refreshed_at < now()-interval '26 hours') AS stale FROM public.campaign_conversion_snapshot WHERE singleton=true`;
@@ -76,3 +97,4 @@ export async function GET(req:NextRequest) {
  return NextResponse.json({conversionSnapshot,measurement,engagement,days,totals:totals[0],bySite,topPages,bySource,daily,live:live[0],hourly,goal:goal[0],devices,channels,comparison:comparison[0],campaigns},{headers:{'Cache-Control':'private, no-store'}});
  }catch(e){console.error('Analytics read error',e instanceof Error?e.message:'unknown');return NextResponse.json({error:'Database unavailable'},{status:503});}
 }
+

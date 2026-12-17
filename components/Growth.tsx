@@ -49,16 +49,17 @@ export default function Growth({data,days,site}:{data:GrowthData|null;days:numbe
    </article>
    <article className="growth-wide"><h2>Campaign results · {period}</h2>
     {!data?<p className="muted">Campaign totals will appear when analytics loads.</p>:campaignRows.length?
-    <div className="growth-table"><table><caption className="sr-only">Campaign results by resource and channel</caption><thead><tr><th scope="col">Resource / channel</th><th scope="col">Pageviews</th><th scope="col">Sessions</th><th scope="col">File / store clicks</th><th scope="col">Roadmap clicks</th></tr></thead>
+    <div className="growth-table"><table><caption className="sr-only">Campaign results by resource and channel</caption><thead><tr><th scope="col">Resource / channel</th><th scope="col">Pageviews</th><th scope="col">Sessions</th><th scope="col">File / export / store actions</th><th scope="col">Roadmap clicks</th></tr></thead>
     <tbody>{campaignRows.map(r=><tr key={r.code}><th scope="row">{promotions[r.promotion].title}<small>{channels[r.channel].label}</small></th><td>{n(r.views)}</td><td>{n(r.sessions)}</td><td>{n(r.downloads)}</td><td>{n(r.referrals)}</td></tr>)}</tbody></table></div>:
     <p className="muted">No campaign visits recorded in this window. A zero here can also mean the destination does not yet send campaign data. Older campaigns are not backfilled.</p>}
-    <p className="muted">Actions are link clicks, not installs, confirmed downloads, sign-ups or training completions. When the Business Center tracker is installed, attribution uses the latest supported link opened in the same browser tab. The links also include standard UTM tags for Google Analytics where it is configured.</p>
+    <p className="muted">Actions include file and store clicks and CSV export initiations, not installs, confirmed downloads, sign-ups or training completions. When the Business Center tracker is installed, attribution uses the latest supported link opened in the same browser tab. The links also include standard UTM tags for Google Analytics where it is configured.</p>
    </article>
    <article className="growth-wide"><h2>Website snapshot · {period}</h2>
-    {data?<><div className="growth-table"><table><caption className="sr-only">Traffic and next actions by website</caption><thead><tr><th scope="col">Website</th><th scope="col">Pageviews</th><th scope="col">Sessions</th><th scope="col">File / store clicks</th><th scope="col">Roadmap clicks</th></tr></thead>
+    {data?<><div className="growth-table"><table><caption className="sr-only">Traffic and next actions by website</caption><thead><tr><th scope="col">Website</th><th scope="col">Pageviews</th><th scope="col">Sessions</th><th scope="col">File / export / store actions</th><th scope="col">Roadmap clicks</th></tr></thead>
     <tbody>{Object.entries(sites).filter(([id])=>site==='all'||site===id).map(([id,label])=>{const row=data.bySite.find(r=>r.site===id);return <tr key={id}><th scope="row">{label}</th><td>{n(row?.views??0)}</td><td>{n(row?.sessions??0)}</td><td>{n(row?.downloads??0)}</td><td>{id==='responderroadmap'?'—':n(row?.referrals??0)}</td></tr>;})}</tbody></table></div>
     <p className="muted">Leading known referrer: {source?<><b>{source.source}</b> ({n(source.views)} views)</>:'none recorded'}. Most-viewed non-home page: {page?<><b>{sites[page.site as SiteId]} {page.page_path}</b> ({n(page.views)} views)</>:'none recorded'}.</p></>:<p className="muted">Website totals will appear when analytics loads.</p>}
    </article>
   </div>
  </section>;
 }
+
