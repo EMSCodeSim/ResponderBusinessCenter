@@ -56,3 +56,57 @@ npm run build
 Use **Growth Brief** to pick a public resource and channel, copy a campaign link, and compare traffic and link clicks across the three sites. The 24-hour, 7-day and 30-day controls apply to the campaign and site summaries. The fixed resource and channel labels are accepted for their matching source site only. The browser stores the latest tag in the current tab, so this is not cross-site or person-level attribution. Existing campaigns are not backfilled. A destination must load the current Business Center tracker for the campaign to appear here. Links also carry standard UTM parameters for any analytics already configured at the destination.
 
 File / store clicks combine file-download link clicks and app store link clicks. Roadmap clicks are tracked outbound links from the training sites. Neither metric confirms installs, registrations, completed training, or actual downloads. No new database permissions or migration are required. Keep private marketing plans and social connections behind a login; the public pilot view shows only aggregated performance and links to public resources.
+
+
+## 2027 acquisition measurement release
+
+The existing collector now retains the original event category and marketing
+campaign tag plus a fixed, nullable action detail. No personal record, planner
+input, training sheet content, full destination URL or payment is collected.
+
+- Classified views identify coverage of the updated tracker.
+- A Starter Kit download is a click on a known local kit file, not proof of a
+  completed download. A CE Planner export means the CSV was generated and
+  browser download initiated, not guaranteed persistence.
+- iOS and Android store link clicks are separate and are not installs.
+- Department referral requires the resource-specific Roadmap registration CTA.
+  Other outbound Roadmap links remain separate.
+- Department registrations and first approved Training Sheets use the existing
+  aggregate-only, lifetime conversion snapshot and its refresh timestamp.
+- Historical unclassified actions stay unclassified. A missing classification
+  signal is not evidence of zero usage. Click metrics are selected-period
+  counts, not a cohort or attributed conversion-rate denominator.
+
+### Safe rollout order (never use Roadmap production for analytics schema)
+
+1. Run the offline tests below in a checkout with the companion branches from
+   EMSCodeSim/FireOpsSim, EMSCodeSim/EMS_Code_SIM and EMSCodeSim/ResponderRoadmap.
+2. Apply `sql/2027-measurement.sql` to a separate nonproduction analytics schema;
+   run the Next build/typecheck and authenticated preview against an isolated DB.
+3. Run the network-intercepted browser tests on desktop/mobile. Confirm zero
+   traffic leaves the fixture. Verify the dashboard, privacy opt-outs, and
+   existing page/marketing/engagement totals.
+4. Only after acceptance, apply the additive migration to the existing Business
+   Center analytics project, then deploy Business Center before the companion
+   sites. Old trackers continue to submit unchanged legacy events. Never apply
+   this migration to the Roadmap training-record database.
+5. Review naturally occurring counts after rollout; do not replay test events,
+   create production departments or generate synthetic approvals. The existing
+   aggregate snapshot refresh remains independent.
+
+### Nonproduction tests
+
+With all four repository checkouts in the same parent directory:
+
+```bash
+node tests/measurement-offline.cjs  # Node 22.13+; no network or credentials
+python3 tests/measurement-sql.py  # in-memory SQLite fixtures, no database access
+node tests/measurement-browser.cjs # Playwright and Chromium required
+npm run typecheck
+npm run build
+```
+
+The browser script intercepts all HTTP(S) requests and uses local resource
+pages; configure CHROMIUM_PATH to a working Chromium executable. SQL fixtures
+test the existing conversion SQL verbatim and adapt reporting SQL syntax for
+SQLite; a real isolated PostgreSQL migration and Next build are still required.
