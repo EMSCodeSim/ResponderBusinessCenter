@@ -109,4 +109,4 @@ npm run build
 The browser script intercepts all HTTP(S) requests and uses local resource
 pages; configure CHROMIUM_PATH to a working Chromium executable. SQL fixtures
 test the existing conversion SQL verbatim and adapt reporting SQL syntax for
-SQLite; a real isolated PostgreSQL migration and Next build are still required.
+SQLite. On December 17, 2026, the migration was applied twice successfully to the separate Business Center QA branch qa-2027-measurement-20261217. The exact resource/site SQL and both Roadmap conversion queries passed PostgreSQL tests with query-local CTE fixtures; the production schema was verified unchanged. No synthetic rows were inserted. The Next build and browser preview acceptance remain required.
