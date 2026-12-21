@@ -49,3 +49,6 @@ footer{font-size:12px;line-height:1.55}
 .goal-key{display:inline-block;width:3px;height:10px;margin-right:7px;border-radius:2px;background:#dbeafe}
 .goal-ahead{color:#79ead4}
 .goal-behind{color:#ffce97}
+
+/* Compact analytics sections; keep dense tables scrollable on phones. */
+.panels article{min-height:0}.panels h2{margin-bottom:12px}.growth-table{max-width:100%;overflow-x:auto}.growth-table table{min-width:540px}details{margin-top:16px;border-top:1px solid #304059;padding-top:12px}summary{cursor:pointer;color:#7ce1d0;font-weight:600}.growth-table td{overflow-wrap:anywhere}nav[aria-label="Page report pagination"]{align-items:center;flex-wrap:wrap}nav[aria-label="Page report pagination"] span{font-size:13px;color:#a5b7cf}

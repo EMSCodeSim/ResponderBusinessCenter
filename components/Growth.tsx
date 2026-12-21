@@ -1,6 +1,6 @@
 'use client';
 import {useRef,useState} from 'react';
-import {campaignLink,channelIds,channels,promotionIds,promotions,readCampaign,sites,type ChannelId,type PromotionId,type SiteId} from '../lib/growth';
+import {campaignLink,channelIds,channels,promotionIds,promotions,readCampaign,type ChannelId,type PromotionId} from '../lib/growth';
 
 type Counts={views:number;sessions:number;downloads:number;referrals:number};
 export type GrowthData={
@@ -19,8 +19,6 @@ export default function Growth({data,days,site}:{data:GrowthData|null;days:numbe
  const field=useRef<HTMLInputElement>(null);
  const url=campaignLink(promotion,channel);
  const period=days===1?'Last 24 hours':`Last ${days} days`;
- const source=data?.bySource.find(s=>s.source!=='Direct / unknown');
- const page=data?.topPages.find(p=>p.page_path!=='/');
  const campaignRows=(data?.campaigns||[]).flatMap(row=>{
    const meta=readCampaign(row.code,row.site);
    return meta?[{...row,...meta}]:[];
@@ -53,11 +51,6 @@ export default function Growth({data,days,site}:{data:GrowthData|null;days:numbe
     <tbody>{campaignRows.map(r=><tr key={r.code}><th scope="row">{promotions[r.promotion].title}<small>{channels[r.channel].label}</small></th><td>{n(r.views)}</td><td>{n(r.sessions)}</td><td>{n(r.downloads)}</td><td>{n(r.referrals)}</td></tr>)}</tbody></table></div>:
     <p className="muted">No campaign visits recorded in this window. A zero here can also mean the destination does not yet send campaign data. Older campaigns are not backfilled.</p>}
     <p className="muted">Actions include file and store clicks and CSV export initiations, not installs, confirmed downloads, sign-ups or training completions. When the Business Center tracker is installed, attribution uses the latest supported link opened in the same browser tab. The links also include standard UTM tags for Google Analytics where it is configured.</p>
-   </article>
-   <article className="growth-wide"><h2>Website snapshot · {period}</h2>
-    {data?<><div className="growth-table"><table><caption className="sr-only">Traffic and next actions by website</caption><thead><tr><th scope="col">Website</th><th scope="col">Pageviews</th><th scope="col">Sessions</th><th scope="col">File / export / store actions</th><th scope="col">Roadmap clicks</th></tr></thead>
-    <tbody>{Object.entries(sites).filter(([id])=>site==='all'||site===id).map(([id,label])=>{const row=data.bySite.find(r=>r.site===id);return <tr key={id}><th scope="row">{label}</th><td>{n(row?.views??0)}</td><td>{n(row?.sessions??0)}</td><td>{n(row?.downloads??0)}</td><td>{id==='responderroadmap'?'—':n(row?.referrals??0)}</td></tr>;})}</tbody></table></div>
-    <p className="muted">Leading known referrer: {source?<><b>{source.source}</b> ({n(source.views)} views)</>:'none recorded'}. Most-viewed non-home page: {page?<><b>{sites[page.site as SiteId]} {page.page_path}</b> ({n(page.views)} views)</>:'none recorded'}.</p></>:<p className="muted">Website totals will appear when analytics loads.</p>}
    </article>
   </div>
  </section>;
