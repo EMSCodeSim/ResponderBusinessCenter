@@ -66,7 +66,7 @@ export async function GET(req:NextRequest) {
  (SELECT views FROM counts b WHERE b.site=s.site AND b.day<k.today ORDER BY views DESC,day DESC LIMIT 1) AS best,
  (SELECT day::text FROM counts b WHERE b.site=s.site AND b.day<k.today ORDER BY views DESC,day DESC LIMIT 1) AS best_day
  FROM sites s CROSS JOIN clock k LEFT JOIN counts c ON c.site=s.site GROUP BY s.site,k.today ORDER BY s.site`,
- sql`WITH resources AS (SELECT * FROM (VALUES ('fireopssim','starter-kit-2027','/2027-department-training-starter-kit'),('emscodesim','ems-ce-planner-2027','/2027-ems-continuing-education-planner')) AS r(site,code,path))
+ sql`WITH resources AS (SELECT * FROM (VALUES ('fireopssim','starter-kit-2027','/2027-department-training-starter-kit'),('emscodesim','ems-ce-planner-2027','/2027-ems-continuing-education-planner'),('emscodesim','personal-skill-tracker','/ems-progress-tracker')) AS r(site,code,path))
  SELECT r.code,COUNT(e.id) FILTER(WHERE e.event_name='page_view')::int AS views,
  COUNT(e.id) FILTER(WHERE e.event_name='roadmap_referral')::int AS referrals,
  COUNT(e.id) FILTER(WHERE e.event_detail='classified_page_view')::int AS classified_views,
@@ -77,7 +77,7 @@ export async function GET(req:NextRequest) {
  COUNT(e.id) FILTER(WHERE e.event_detail='department_referral')::int AS department_referrals,
  COUNT(e.id) FILTER(WHERE e.event_detail='general_roadmap_referral')::int AS general_referrals,
  COUNT(e.id) FILTER(WHERE e.event_name IN ('download_click','roadmap_referral') AND e.event_detail IS NULL)::int AS legacy_clicks
- FROM resources r LEFT JOIN analytics_events e ON e.site=r.site AND e.page_path IN (r.path,r.path||'.html',r.path||'/',r.path||'.html/') AND e.occurred_at>=now()- (${days}::int*interval '1 day') GROUP BY r.code ORDER BY r.code`,
+ FROM resources r LEFT JOIN analytics_events e ON e.site=r.site AND (e.page_path IN (r.path,r.path||'.html',r.path||'/',r.path||'.html/') OR (r.code='personal-skill-tracker' AND e.page_path IN ('/ems-skill-tracker','/ems-skill-tracker/'))) AND e.occurred_at>=now()- (${days}::int*interval '1 day') GROUP BY r.code ORDER BY r.code`,
  sql`WITH sites AS (SELECT unnest(ARRAY['emscodesim','fireopssim','responderroadmap']) AS site)
  SELECT s.site,COUNT(e.id) FILTER(WHERE e.event_name='page_view')::int AS views,
  COUNT(e.id) FILTER(WHERE e.event_detail='classified_page_view')::int AS classified_views,
