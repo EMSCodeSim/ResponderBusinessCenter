@@ -1,0 +1,7 @@
+# Measurement verification — 2026-12-20
+
+Existing tracker and collector were tested offline: 30 isolated classification events, two campaign/consent tests, and SQL fixture checks for conversion and resource aggregation. The tracker respects Global Privacy Control and Do Not Track, strips query strings from page paths, and collects origin rather than full referrer URLs. The tests mock storage and network; no production writes were made.
+
+The present event contract supports classified page views, downloads/exports, store clicks, department and general referrals, and engagement seconds. It does not measure actual learning completion or learner satisfaction. Do not use resource clicks, page visits or engagement time as completed learning or positive feedback. Actual counts and rates are unavailable until meaningful instrumentation and reporting are deployed.
+
+Future completion events should be emitted once on a verified educational end-state, not on navigation or initial click. Optional satisfaction should be a fixed-choice response, never free text, a patient narrative, name, email, score, answers or training-record identifier. Use existing privacy opt-outs and aggregate-only reporting; provide coverage and last successful refresh, and distinguish unavailable from zero. Do not send synthetic traffic to production. Coordinate collector allow-list, isolated fixtures, UI and aggregate reporting before enabling any producer.

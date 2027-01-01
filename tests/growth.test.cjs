@@ -13,12 +13,14 @@ function track({site,url,storage=new Map(),privacy={},scenarioDestination}){
  const captured=[];
  class Element{}
  let onClick;
+ const window={addEventListener:()=>{}};
  const loc=new URL(url);
  runInNewContext(tracker,{
-  URL,URLSearchParams,Element,location:loc,navigator:privacy,crypto:{randomUUID},
+  URL,URLSearchParams,Element,window,location:loc,navigator:privacy,crypto:{randomUUID},
+  performance:{now:()=>0},setInterval:()=>0,
   sessionStorage:{getItem:key=>storage.get(key),setItem:(key,value)=>storage.set(key,value)},
   document:{currentScript:{dataset:{rbcSite:site,rbcEndpoint:'https://example.net/api/collect'}},
-   referrer:'https://example.com/private?secret=do-not-send',addEventListener:(_,fn)=>{onClick=fn}},
+   referrer:'https://example.com/private?secret=do-not-send',addEventListener:(event,fn)=>{if(event==='click')onClick=fn}},
   fetch:(_,options)=>{captured.push(JSON.parse(options.body));return Promise.resolve()},
  });
  if(scenarioDestination&&onClick){const node=new Element();node.closest=()=>({href:scenarioDestination,hasAttribute:()=>false,dataset:{}});onClick({target:node});}

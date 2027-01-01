@@ -1,0 +1,4 @@
+import {ImageResponse} from 'next/og';
+export const size={width:180,height:180};
+export const contentType='image/png';
+export default function AppleIcon(){return new ImageResponse(<div style={{width:'100%',height:'100%',display:'flex',alignItems:'center',justifyContent:'center',background:'#0b1322'}}><svg width="180" height="180" viewBox="0 0 192 192"><rect width="192" height="192" rx="38" fill="#0b1322"/><rect x="25" y="25" width="142" height="142" rx="25" fill="#131f32" stroke="#293950" strokeWidth="3"/><g fill="#51d7bc"><rect x="47" y="108" width="24" height="34" rx="5"/><rect x="84" y="87" width="24" height="55" rx="5"/><rect x="121" y="65" width="24" height="77" rx="5"/></g><path d="M48 86 85 65 112 71 143 43" fill="none" stroke="#edf3fb" strokeWidth="7" strokeLinecap="round" strokeLinejoin="round"/><path d="M126 43h17v17" fill="none" stroke="#edf3fb" strokeWidth="7" strokeLinecap="round" strokeLinejoin="round"/></svg></div>,size);}

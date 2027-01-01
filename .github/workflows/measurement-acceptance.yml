@@ -1,0 +1,67 @@
+name: Isolated campaign measurement acceptance
+on:
+  push:
+    branches: ['measurement/2027-action-breakdown-20261217']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  acceptance:
+    timeout-minutes: 15
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: ResponderBusinessCenter
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: EMSCodeSim/FireOpsSim
+          ref: measurement/2027-action-breakdown-20261217
+          path: FireOpsSim
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /business-kit-analytics.js
+            /site-shell.js
+            /2027-department-training-starter-kit.html
+      - uses: actions/checkout@v4
+        with:
+          repository: EMSCodeSim/EMS_Code_SIM
+          ref: measurement/2027-action-breakdown-20261217
+          path: EMS_Code_SIM
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /privacy-controls.js
+            /2027-ems-continuing-education-planner.html
+      - uses: actions/checkout@v4
+        with:
+          repository: EMSCodeSim/ResponderRoadmap
+          ref: measurement/2027-action-breakdown-20261217
+          path: ResponderRoadmap
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /src/app/layout.tsx
+            /scripts/starter-kit-conversions.sql
+            /scripts/ems-ce-planner-conversions.sql
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install dependencies and isolated browser
+        working-directory: ResponderBusinessCenter
+        run: |
+          npm install --no-package-lock --no-audit --no-fund
+          npm install --no-save --no-package-lock --no-audit --no-fund playwright
+          npx playwright install --with-deps chromium
+      - name: Offline, SQL, browser and build acceptance
+        working-directory: ResponderBusinessCenter
+        env:
+          NEXT_TELEMETRY_DISABLED: '1'
+        run: |
+          node tests/measurement-offline.cjs
+          python3 tests/measurement-sql.py
+          CHROMIUM_PATH="$(node -p "require('playwright').chromium.executablePath()")" node tests/measurement-browser.cjs
+          npm run build
+          npm run typecheck
